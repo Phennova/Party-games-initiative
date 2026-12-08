@@ -8,11 +8,11 @@ async function signUp(page, username) {
   await page.getByLabel("Email", { exact: true }).fill(`${username}@aischennai.org`);
   await page.getByLabel("Password", { exact: true }).fill("not-a-production-password");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("heading", { name: "ARCADE", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Arcade", exact: true })).toBeVisible();
 }
 
 async function openGame(page, title) {
-  await page.getByRole("button", { name: title }).click();
+  await page.locator(".rx-tile").filter({ hasText: title }).click();
   await expect(page.locator(".sameOriginMicroappFrame")).toBeVisible();
   return page.frameLocator(".sameOriginMicroappFrame");
 }
@@ -31,13 +31,13 @@ async function createPlayers(browser, prefix) {
 test("Quiz Shooter hosts and joins a room through the hub origin", async ({ browser }) => {
   const players = await createPlayers(browser, "quiz");
   try {
-    const host = await openGame(players.hostPage, "QUIZ SHOOTER");
+    const host = await openGame(players.hostPage, "Quiz Shooter");
     await host.getByPlaceholder("AISC username").fill("Quiz host");
     await host.getByRole("button", { name: "Host Game" }).click();
     await expect(host.getByRole("heading", { name: "Host Room", exact: true })).toBeVisible();
     const roomCode = await host.locator(".room-code").textContent();
 
-    const player = await openGame(players.playerPage, "QUIZ SHOOTER");
+    const player = await openGame(players.playerPage, "Quiz Shooter");
     await player.getByPlaceholder("AISC username").fill("Quiz player");
     await player.getByPlaceholder("Room code").fill(roomCode ?? "");
     await player.getByRole("button", { name: "Join as Player" }).click();
@@ -51,13 +51,13 @@ test("Quiz Shooter hosts and joins a room through the hub origin", async ({ brow
 test("Build-a-Beast hosts and joins a room through the hub origin", async ({ browser }) => {
   const players = await createPlayers(browser, "beast");
   try {
-    const host = await openGame(players.hostPage, "BUILD A BEAST");
+    const host = await openGame(players.hostPage, "Build A Beast");
     await host.getByPlaceholder("AISC username").fill("Beast host");
     await host.getByRole("button", { name: "Host Game" }).click();
     const roomCode = await host.locator(".room-code-small").textContent();
     await expect(host.getByRole("button", { name: "Start Build Phase" })).toBeVisible();
 
-    const player = await openGame(players.playerPage, "BUILD A BEAST");
+    const player = await openGame(players.playerPage, "Build A Beast");
     await player.getByPlaceholder("AISC username").fill("Beast player");
     await player.getByPlaceholder("Room code").fill(roomCode ?? "");
     await player.getByRole("button", { name: "Join as Player" }).click();

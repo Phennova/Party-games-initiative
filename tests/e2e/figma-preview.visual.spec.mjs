@@ -8,7 +8,7 @@ const viewports = [
 for (const [name, viewport] of viewports) {
   test(`Figma preview ${name} dark`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto("/?dev-auth=1&workspace=arcade");
+    await page.goto("/?dev-auth=1&shell=figma&workspace=arcade");
     await expect(page.locator("html")).toHaveAttribute("data-forge-preview", "figma");
     await expect(page.getByRole("heading", { name: "ARCADE" })).toBeVisible();
     await expect(page).toHaveScreenshot(`${name}-dark-arcade.png`, { fullPage: true, maxDiffPixels: 150, timeout: 15_000 });
@@ -16,7 +16,7 @@ for (const [name, viewport] of viewports) {
 
   test(`Figma preview ${name} light`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto("/?dev-auth=1&workspace=arcade");
+    await page.goto("/?dev-auth=1&shell=figma&workspace=arcade");
     await page.getByRole("button", { name: "Toggle theme" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-forge-theme", "light");
     await expect(page).toHaveScreenshot(`${name}-light-arcade.png`, { fullPage: true, maxDiffPixels: 150, timeout: 15_000 });
@@ -29,14 +29,14 @@ test("unauthenticated application URL does not enable the authenticated visual a
 });
 
 test("preview navigation retains the explicit preview query", async ({ page }) => {
-  await page.goto("/?dev-auth=1&workspace=arcade");
+  await page.goto("/?dev-auth=1&shell=figma&workspace=arcade");
   await page.locator(".forgeSidebar").getByRole("button", { name: "Planner", exact: true }).click();
   await expect(page).toHaveURL(/dev-auth=1/);
   await expect(page.locator("html")).toHaveAttribute("data-forge-preview", "figma");
 });
 
 test("preview keeps its visual boundary across all six Arcade game launches", async ({ page }) => {
-  await page.goto("/?dev-auth=1&workspace=arcade");
+  await page.goto("/?dev-auth=1&shell=figma&workspace=arcade");
   await expect(page.getByRole("button", { name: "IMPOSTER" })).toBeVisible();
   await expect(page.locator(".launchCardButton")).toHaveCount(6);
 
@@ -61,7 +61,7 @@ test("preview keeps its visual boundary across all six Arcade game launches", as
 });
 
 test("preview launcher cards have one contained action and uniform icons", async ({ page }) => {
-  await page.goto("/?dev-auth=1&workspace=arcade");
+  await page.goto("/?dev-auth=1&shell=figma&workspace=arcade");
   const cards = page.locator(".launchCardButton");
   await expect(cards).toHaveCount(6);
   await expect(cards.locator(".launchCardCta")).toHaveCount(6);
@@ -92,7 +92,7 @@ test("preview launcher cards have one contained action and uniform icons", async
 });
 
 test("preview uses a six-card Arcade row, centered requests, and one shell back action", async ({ page }) => {
-  await page.goto("/?dev-auth=1&workspace=arcade");
+  await page.goto("/?dev-auth=1&shell=figma&workspace=arcade");
   const cards = page.locator(".launchCardButton");
   await expect(cards).toHaveCount(6);
   const cardTops = await cards.evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top)));
@@ -112,14 +112,14 @@ test("preview uses a six-card Arcade row, centered requests, and one shell back 
   });
   expect(gameCanvasContainsUsableFrame).toBe(true);
 
-  await page.goto("/?dev-auth=1");
+  await page.goto("/?dev-auth=1&shell=figma");
   await page.locator(".forgeSidebar").getByRole("button", { name: "Requests", exact: true }).click();
   await expect(page.locator(".requestOnlyPanel .workspaceHero")).toHaveCSS("text-align", "center");
   await expect(page.locator(".requestOnlyPanel .workspaceHero h2")).toHaveCSS("font-size", "16px");
 });
 
 test("preview hides the duplicate Forge link in all three embedded multiplayer games", async ({ page }) => {
-  await page.goto("/?dev-auth=1&workspace=arcade");
+  await page.goto("/?dev-auth=1&shell=figma&workspace=arcade");
   for (const title of ["IMPOSTER", "QUIZ SHOOTER", "BUILD A BEAST"]) {
     await page.getByRole("button", { name: title }).click();
     const frame = page.locator(".sameOriginMicroappFrame");
@@ -130,7 +130,7 @@ test("preview hides the duplicate Forge link in all three embedded multiplayer g
 });
 
 test("preview keeps multiplayer deck controls inside a compact drawer and scrolls game pages", async ({ page }) => {
-  await page.goto("/?dev-auth=1&workspace=arcade");
+  await page.goto("/?dev-auth=1&shell=figma&workspace=arcade");
 
   for (const title of ["IMPOSTER", "QUIZ SHOOTER", "BUILD A BEAST"]) {
     await page.getByRole("button", { name: title }).click();
@@ -169,19 +169,19 @@ test("preview light mode uses readable surfaces and text across Forge pages", as
     await expect(page.locator("html")).toHaveAttribute("data-forge-theme", "light");
   };
 
-  await page.goto("/?dev-auth=1");
+  await page.goto("/?dev-auth=1&shell=figma");
   await turnOnLightTheme();
   await page.getByRole("button", { name: "Forge home" }).click();
   await expect(page.locator(".forgeMain")).toHaveCSS("background-color", "rgb(247, 248, 251)");
   await expect(page.locator(".forgeHomeCard").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(page.locator(".forgeHomeCard strong").first()).toHaveCSS("color", "rgb(17, 24, 39)");
 
-  await page.goto("/?dev-auth=1&workspace=arcade");
+  await page.goto("/?dev-auth=1&shell=figma&workspace=arcade");
   await turnOnLightTheme();
   await expect(page.locator(".workspaceStage")).toHaveCSS("background-color", "rgb(248, 250, 252)");
   await expect(page.locator(".launchCardTitle").first()).toHaveCSS("color", "rgb(17, 24, 39)");
 
-  await page.goto("/?dev-auth=1");
+  await page.goto("/?dev-auth=1&shell=figma");
   await turnOnLightTheme();
   const rail = page.locator(".forgeSidebar");
   await rail.getByRole("button", { name: "Clubs", exact: true }).click();
@@ -193,7 +193,7 @@ test("preview light mode uses readable surfaces and text across Forge pages", as
 });
 
 test("preview keeps its visual boundary across all four Planner app launches", async ({ page }) => {
-  await page.goto("/?dev-auth=1&workspace=planner");
+  await page.goto("/?dev-auth=1&shell=figma&workspace=planner");
   await expect(page.getByRole("button", { name: "HABIT TRACKER" })).toBeVisible();
 
   for (const title of ["HABIT TRACKER", "TO-DO BOARD", "TIMER", "ASSIGNMENTS"]) {
@@ -207,7 +207,7 @@ test("preview keeps its visual boundary across all four Planner app launches", a
 });
 
 test("preview styles the remaining Forge navigation without changing its boundary", async ({ page }) => {
-  await page.goto("/?dev-auth=1&workspace=arcade");
+  await page.goto("/?dev-auth=1&shell=figma&workspace=arcade");
   const rail = page.locator(".forgeSidebar");
   for (const label of ["Profile", "Clubs", "Classes", "Requests"]) {
     await rail.getByRole("button", { name: label, exact: true }).click();
@@ -216,7 +216,7 @@ test("preview styles the remaining Forge navigation without changing its boundar
 });
 
 test("preview renders Clubs and Classes as compact Figma card grids", async ({ page }) => {
-  await page.goto("/?dev-auth=1&workspace=arcade");
+  await page.goto("/?dev-auth=1&shell=figma&workspace=arcade");
   const rail = page.locator(".forgeSidebar");
   for (const label of ["Clubs", "Classes"]) {
     await rail.getByRole("button", { name: label, exact: true }).click();

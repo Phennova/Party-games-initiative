@@ -12,7 +12,7 @@ const views = [
 
 async function signUp(page) {
   const suffix = `visual-${Date.now()}-${Math.floor(Math.random() * 100_000)}`;
-  await page.goto("/?workspace=arcade");
+  await page.goto("/?workspace=arcade&shell=figma");
   await page.getByRole("button", { name: "Need a new account? Sign up" }).click();
   await page.getByLabel("Name", { exact: true }).fill("Visual Test");
   await page.getByLabel("Username", { exact: true }).fill(`visual_${suffix}`);
