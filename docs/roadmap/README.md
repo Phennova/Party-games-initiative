@@ -78,14 +78,20 @@ that becomes a bottom bar on narrow screens. The decision and its reference are 
   of the sample counts the previous page fell back to, drops the masked password row, and gains
   an on-page theme control. Admin shortcuts move from the rail to an Admin block on Profile.
 - Light becomes the default theme when a user has no stored preference.
+- The owner dashboard at `/admin` (added to this milestone on 2026-12-08 at the owner's request)
+  is drawn inside the Recess shell: the rail stays visible with Admin marked as the current
+  page, the five areas (Stats, Feedback, Planning, Members, Permissions) become tabs, and the
+  rail replaces the separate "Exit admin" control. Its API, authorization, and data are
+  unchanged. With `?shell=figma` the previous dashboard is shown, and opening or leaving it
+  keeps the `shell=figma` parameter.
 - The Figma shell stays available at `?shell=figma` as a compatibility path, and its existing
   visual and parity tests keep running against that path.
 
 ### Excluded
 
 - Authentication, roles, APIs, persistence, realtime contracts, game rules, and planner data.
-- The sign-in gate, the owner dashboard at `/admin`, and the embedded micro-app packages, which
-  keep their current styling.
+- The sign-in gate and the embedded micro-app packages, which keep their current styling. The
+  Arcade game surfaces are restyled separately in PR-35.
 - A launcher-level room-code field or selected-deck indicator. Deck selection stays scoped to
   each game as required by PR-30.
 - Removing the legacy shell components or pruning the legacy stylesheet; that is a later
@@ -100,6 +106,9 @@ that becomes a bottom bar on narrow screens. The decision and its reference are 
   keyboard; decks, requests feedback, and the owner dashboard round trip keep passing.
 - Playwright visual baselines for the seven Recess pages in light and dark at `1440 x 900` and
   `390 x 844`.
+- Owner dashboard: unit tests for its display helpers; a Playwright round trip through all five
+  areas in the Recess shell, the same round trip for the previous dashboard at `shell=figma`,
+  and visual baselines for the five areas against a fixed dashboard payload.
 - The existing Figma shell and preview specs run unchanged apart from opting in with
   `shell=figma`.
 
@@ -122,13 +131,18 @@ stored `forge.theme` preference is still honoured.
 | --- | --- |
 | `workspace:check` | 3 of 3 pass |
 | `lint`, `type-check`, `build` | pass |
-| `test:unit` | 37 of 37 pass (11 new in `tests/unit/recess-shell.test.mjs`) |
+| `test:unit` | 46 of 46 pass (11 new in `tests/unit/recess-shell.test.mjs`, 9 in `tests/unit/recess-admin.test.mjs`) |
 | `test:integration` | 18 of 18 pass |
-| `test:e2e` | 58 pass, 4 fail (see below) |
+| `test:e2e` | 66 pass, 4 fail (see below) |
 
 - The 15 tests in `tests/e2e/recess-shell.visual.spec.mjs` pass against 28 new Linux baselines
   (seven pages, two themes, two widths). The updated launcher, micro-app, multiplayer, and
   local-preview specs pass in the Recess shell.
+- Owner dashboard: the seven tests in `tests/e2e/recess-admin.visual.spec.mjs` pass against 20
+  new Linux baselines (five areas, two themes, two widths) drawn from a fixed payload; the live
+  round trip through all five areas passes in the Recess shell, and the same round trip passes
+  for the previous dashboard at `shell=figma`. A member who is not the owner gets the server's
+  403 and no dashboard data.
 - The four failures are the `classes` screenshot of the legacy Figma shell in each
   viewport/theme combination (379 to 405 differing pixels against a 200 pixel limit). The same
   four fail with the same pixel counts on an unmodified checkout of `main` (`7000ac5`) on this
@@ -143,8 +157,8 @@ stored `forge.theme` preference is still honoured.
 
 **Open before this milestone can move to `In review`:**
 
-- macOS (`-darwin`) baselines for `recess-shell.visual.spec.mjs` have not been generated; this
-  was only run on Linux.
+- macOS (`-darwin`) baselines for `recess-shell.visual.spec.mjs` and
+  `recess-admin.visual.spec.mjs` have not been generated; this was only run on Linux.
 - A human decision on the legacy `classes` baselines, which do not reproduce on this Linux
   machine with or without this change.
 - The Recess pages load Bricolage Grotesque and DM Sans from Google Fonts, so the visual tests

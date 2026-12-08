@@ -9,7 +9,8 @@ states; this document records the rules behind them.
 
 - Shell layout: labelled rail on wide screens; top bar and bottom bar at narrow widths.
 - Colour, typography, spacing, radii, and the block and tile components below.
-- Forge Home, Arcade, Planner, Clubs, Classes, Requests, and Profile presentation.
+- Forge Home, Arcade, Planner, Clubs, Classes, Requests, Profile, and owner dashboard
+  presentation.
 - Light and dark theme behavior. Light is the default.
 
 ## What Is Not Canonical
@@ -60,6 +61,12 @@ things done on your own. Do not rotate colours for decoration, and do not use gr
 - **Block:** a cobalt, yellow, raised, or surface panel with a heading and one action.
 - **Launcher tile:** the whole tile is one button with a visible action pill.
 - **Row:** a surface panel with an initials badge, title, description, meta line, and one action.
+  The compact row (owner dashboard lists) uses a 44 px badge and a 16 px radius.
+- **Figure:** a surface tile with a small label, one large value, and one line of detail.
+- **Meter:** an 8 px track with a `--rx-link` fill. It is decorative; the value is always printed
+  beside it.
+- **Note card:** a yellow card for the owner's private notes (yellow marks personal content).
+- **Chip:** an outlined pill naming a type, such as Club or Class.
 
 ## Accessibility
 

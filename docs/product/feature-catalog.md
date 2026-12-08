@@ -34,7 +34,8 @@ touches an area.
 ## Shell and Navigation
 
 - Wide screens show a labelled rail: Home, Arcade, Planner, Clubs, Classes, Requests, a theme
-  control, and Profile. Admins also see their existing admin entries.
+  control, and Profile. The owner also sees an Admin item, which opens the owner dashboard
+  inside the same shell and is marked as the current page while it is open.
 - Narrow screens show Home, Arcade, Planner, Clubs, and Classes in a bottom bar, with Requests,
   the theme control, and Profile in a top bar.
 - Light is the default theme; a user's stored choice is kept.
@@ -145,6 +146,8 @@ list.
 - Only `caditi28@aischennai.org` can access the Forge owner dashboard in normal operation. Its
   internal navigation presents platform play/rating statistics, all submitted feedback, persistent
   planning notes and to-dos, member role summaries, and a read-only club/class ownership view.
+  The five areas are tabs on the page; the rail leaves the dashboard. A signed-in member who is
+  not the owner sees the server's refusal and no dashboard data.
 - Creating the actual app remains a reviewed development change, not arbitrary runtime code
   generation.
 
