@@ -47,6 +47,108 @@ human-approved PR.
 | PR-31 | Preview-only request feedback submission | In review | `feat/pr-31-preview-feedback-submission` |
 | PR-32 | Preview-only owner administration dashboard | In review | `feat/pr-32-preview-admin-panel` |
 | PR-33 | Authenticated Figma shell promotion | In review | `feat/pr-33-authenticated-figma-shell` |
+| PR-34 | Recess shell redesign | In progress | `feat/pr-34-recess-shell` |
+
+## PR-34: Recess Shell Redesign
+
+Replace the Figma-derived shell with the Recess design for every authenticated Forge user. Recess
+is a brighter, flatter visual system with labelled navigation: a white (or near-black) ground,
+cobalt and yellow content blocks, Bricolage Grotesque headings over DM Sans, and a labelled rail
+that becomes a bottom bar on narrow screens. The decision and its reference are recorded in
+[`ADR-0008`](../architecture/decisions/ADR-0008-recess-shell-design.md) and
+[`docs/design/recess-reference.md`](../design/recess-reference.md).
+
+### Scope
+
+- New shell chrome: labelled rail (Home, Arcade, Planner, Clubs, Classes, Requests, theme,
+  Profile, plus the existing admin entries for admins); top bar and bottom bar at narrow widths.
+- Recess versions of Forge Home, the Arcade and Planner launchers, Clubs, Classes, Requests, and
+  Profile, in light and dark themes at desktop and narrow widths.
+- Arcade and Planner utilities (Stats, Chats, Decks) move from the second sidebar to tabs on the
+  page. Their content, and the in-shell games and embedded micro-app frame, keep their existing
+  components inside the new chrome. Inside Recess only, a small adapter restores inherited text
+  colour and recolours the legacy primary button, chat icon buttons, and input placeholders so
+  they are readable on the Recess ground.
+- The Arcade launcher groups games by how they are played: hosted multiplayer games
+  (`access: public-host`) and deck study games. Launcher titles are shown in title case; registry
+  manifests are unchanged.
+- Copy changes: Home headline and section descriptions, the Updates empty state, and the Requests
+  guidance, which no longer prints the owner's email address.
+- Profile shows only the activity the server reports (last played and most played game) instead
+  of the sample counts the previous page fell back to, drops the masked password row, and gains
+  an on-page theme control. Admin shortcuts move from the rail to an Admin block on Profile.
+- Light becomes the default theme when a user has no stored preference.
+- The Figma shell stays available at `?shell=figma` as a compatibility path, and its existing
+  visual and parity tests keep running against that path.
+
+### Excluded
+
+- Authentication, roles, APIs, persistence, realtime contracts, game rules, and planner data.
+- The sign-in gate, the owner dashboard at `/admin`, and the embedded micro-app packages, which
+  keep their current styling.
+- A launcher-level room-code field or selected-deck indicator. Deck selection stays scoped to
+  each game as required by PR-30.
+- Removing the legacy shell components or pruning the legacy stylesheet; that is a later
+  milestone once Recess is accepted.
+- Deployment.
+
+### Test strategy
+
+- Unit tests for shell selection, the default theme, launcher grouping and title formatting, and
+  profile activity values.
+- Playwright: all ten launchers open from the Recess shell; rail, tabs, and theme control work by
+  keyboard; decks, requests feedback, and the owner dashboard round trip keep passing.
+- Playwright visual baselines for the seven Recess pages in light and dark at `1440 x 900` and
+  `390 x 844`.
+- The existing Figma shell and preview specs run unchanged apart from opting in with
+  `shell=figma`.
+
+**Acceptance gate:** an authenticated user receives `data-forge-shell="recess"` by default and
+`data-forge-shell="figma"` only with `?shell=figma`; an unauthenticated URL stays at the sign-in
+gate; all ten launchers, the embedded-game back controls, the per-game deck library, feedback
+submission, and admin authorization regressions pass in the Recess shell; Recess visual baselines
+exist for both themes and both widths; root lint, type-check, build, unit, integration, and
+Playwright suites pass.
+
+**Rollback:** revert this self-contained PR, or as an immediate mitigation change the default in
+`apps/hub/src/recess/shell-skin.js` back to `figma`. No persisted application data is changed; a
+stored `forge.theme` preference is still honoured.
+
+### Verification evidence (2026-12-08, Linux, local PostgreSQL 16)
+
+`pnpm run quality` on `feat/pr-34-recess-shell`:
+
+| Stage | Result |
+| --- | --- |
+| `workspace:check` | 3 of 3 pass |
+| `lint`, `type-check`, `build` | pass |
+| `test:unit` | 37 of 37 pass (11 new in `tests/unit/recess-shell.test.mjs`) |
+| `test:integration` | 18 of 18 pass |
+| `test:e2e` | 58 pass, 4 fail (see below) |
+
+- The 15 tests in `tests/e2e/recess-shell.visual.spec.mjs` pass against 28 new Linux baselines
+  (seven pages, two themes, two widths). The updated launcher, micro-app, multiplayer, and
+  local-preview specs pass in the Recess shell.
+- The four failures are the `classes` screenshot of the legacy Figma shell in each
+  viewport/theme combination (379 to 405 differing pixels against a 200 pixel limit). The same
+  four fail with the same pixel counts on an unmodified checkout of `main` (`7000ac5`) on this
+  machine: the difference is the system emoji glyph on the Pre-Calculus card, not this change.
+  With that one view removed from a temporary copy of the spec, every other Figma baseline,
+  including `requests`, which the failure otherwise hides, matches. The committed baselines were
+  left untouched.
+- Stats, Chats, Decks, a deck game, and an embedded micro-app were also checked by hand inside the
+  Recess shell in both themes at desktop and phone widths. That check found white text on the
+  light ground and three off-palette legacy controls; both are fixed in
+  `apps/hub/src/recess/recess.css` under `.rx-legacy` and do not affect the Figma shell.
+
+**Open before this milestone can move to `In review`:**
+
+- macOS (`-darwin`) baselines for `recess-shell.visual.spec.mjs` have not been generated; this
+  was only run on Linux.
+- A human decision on the legacy `classes` baselines, which do not reproduce on this Linux
+  machine with or without this change.
+- The Recess pages load Bricolage Grotesque and DM Sans from Google Fonts, so the visual tests
+  need network access to match their baselines.
 
 ## PR-33: Authenticated Figma Shell Promotion
 

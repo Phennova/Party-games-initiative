@@ -1,5 +1,10 @@
 # Figma Visual Reference
 
+> **Status:** superseded for the default shell by
+> [`recess-reference.md`](recess-reference.md) and
+> [`ADR-0008`](../architecture/decisions/ADR-0008-recess-shell-design.md). This document now
+> describes only the legacy shell kept at `?shell=figma` until its removal milestone.
+
 ## Canonical References
 
 - Prototype: [Figma-published Forge prototype](https://camera-brown-39176227.figma.site/)

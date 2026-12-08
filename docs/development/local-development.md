@@ -40,8 +40,9 @@ are served from that same origin.
 
 ## Authenticated Interface and Local Preview Link
 
-The Figma interface is the normal Forge interface once a user has completed the configured
-Supabase Google sign-in. Do not add `dev-auth=1` to an ordinary authenticated or hosted URL.
+The Recess interface is the normal Forge interface once a user has completed the configured
+Supabase Google sign-in. Add `shell=figma` to the URL to load the legacy Figma shell instead; the
+choice lasts until the page is reloaded without it. Do not add `dev-auth=1` to an ordinary authenticated or hosted URL.
 Google Workspace approval is still required before AISC users can complete that sign-in.
 
 For design and game-function work that must remain available before that Workspace approval,

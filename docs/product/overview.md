@@ -29,7 +29,7 @@ tools, shared study decks, social collaboration, and request-based club and clas
 - Games are real working micro-apps, never decorative cards or placeholders.
 - A shared shell supplies identity, navigation, theme, decks, chat, and statistics.
 - New games and tools should be registerable without redesigning the platform.
-- The Figma prototype is the canonical visual direction for the shell.
+- The Recess design is the canonical visual direction for the shell.
 - Local correctness and automated testing come before deployment work.
 
 ## Non-Goals During the Refactor
