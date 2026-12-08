@@ -144,7 +144,7 @@ const ICON_PATHS = {
   ),
 };
 
-function RxIcon({ name, className = "rx-icon" }) {
+export function RxIcon({ name, className = "rx-icon" }) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       {ICON_PATHS[name] || ICON_PATHS.arcade}
@@ -198,7 +198,13 @@ function Rail({ activeView, onSelectView, theme, onToggleTheme, canOpenAdmin, on
           <NavButton key={item.id} item={item} active={activeView === item.id} onSelect={onSelectView} className="rx-rail__item" />
         ))}
         {canOpenAdmin ? (
-          <button type="button" className="rx-rail__item" onClick={onOpenAdmin} aria-label="Admin panel">
+          <button
+            type="button"
+            className="rx-rail__item"
+            onClick={onOpenAdmin}
+            aria-label="Admin panel"
+            aria-current={activeView === "admin" ? "page" : undefined}
+          >
             <RxIcon name="admin" />
             <span>Admin</span>
           </button>
@@ -229,7 +235,13 @@ function TopBar({ activeView, onSelectView, theme, onToggleTheme, canOpenAdmin, 
       </button>
       <div className="rx-topbar__actions">
         {canOpenAdmin ? (
-          <button type="button" className="rx-iconbtn" onClick={onOpenAdmin} aria-label="Admin panel">
+          <button
+            type="button"
+            className="rx-iconbtn"
+            onClick={onOpenAdmin}
+            aria-label="Admin panel"
+            aria-current={activeView === "admin" ? "page" : undefined}
+          >
             <RxIcon name="admin" />
           </button>
         ) : null}
@@ -267,7 +279,7 @@ function BottomBar({ activeView, onSelectView }) {
   );
 }
 
-function PageHeader({ title, lede, children }) {
+export function PageHeader({ title, lede, children }) {
   return (
     <header className="rx-head">
       <div className="rx-head__copy">
@@ -276,6 +288,21 @@ function PageHeader({ title, lede, children }) {
       </div>
       {children}
     </header>
+  );
+}
+
+/**
+ * The chrome around every Recess page: rail at desktop widths, top and bottom bars at narrow
+ * ones. `chrome` carries the navigation state and handlers the three bars share.
+ */
+export function RecessFrame({ chrome, immersive = false, children }) {
+  return (
+    <div className="rx-shell" data-rx-immersive={immersive ? "true" : undefined}>
+      <Rail {...chrome} />
+      <TopBar {...chrome} />
+      <main className="rx-main">{children}</main>
+      <BottomBar activeView={chrome.activeView} onSelectView={chrome.onSelectView} />
+    </div>
   );
 }
 
@@ -826,11 +853,8 @@ export default function RecessShell({
   }
 
   return (
-    <div className="rx-shell" data-rx-immersive={immersive ? "true" : undefined}>
-      <Rail {...chrome} />
-      <TopBar {...chrome} />
-      <main className="rx-main">{page}</main>
-      <BottomBar activeView={activeView} onSelectView={onSelectView} />
-    </div>
+    <RecessFrame chrome={chrome} immersive={immersive}>
+      {page}
+    </RecessFrame>
   );
 }

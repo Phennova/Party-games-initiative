@@ -4,6 +4,7 @@ import AdminPage from "./AdminPage";
 import { shouldEnableFigmaShell } from "./authenticated-shell";
 import { ARCADE_APPS, PLANNER_APPS, getHubAppManifest } from "./appRegistry";
 import { readDeckSelections, removeDeckFromSelections, selectDeckForApp } from "./deck-selection";
+import RecessAdmin from "./recess/RecessAdmin";
 import RecessShell from "./recess/RecessShell";
 import { resolveInitialTheme, resolveShellSkin } from "./recess/shell-skin";
 import "./index.css";
@@ -2938,10 +2939,11 @@ export default function App() {
   }, [figmaShellEnabled]);
 
   useEffect(() => {
-    // Names the shell that is actually mounted. The sign-in gate and the owner dashboard are
-    // not part of either shell, so they never carry the attribute.
+    // Names the shell that is actually mounted. The sign-in gate and the previous owner
+    // dashboard are not part of either shell, so they never carry the attribute; the Recess
+    // dashboard is drawn inside the Recess shell.
     const root = document.documentElement;
-    if (user && pathname !== "/admin") root.dataset.forgeShell = shellSkin;
+    if (user && (pathname !== "/admin" || shellSkin === "recess")) root.dataset.forgeShell = shellSkin;
     else delete root.dataset.forgeShell;
     return () => delete root.dataset.forgeShell;
   }, [user, pathname, shellSkin]);
@@ -3084,9 +3086,23 @@ export default function App() {
   }
 
   if (pathname === "/admin") {
+    if (shellSkin === "recess") {
+      // The dashboard is its own document, so the rail leaves it with a full navigation. The
+      // workspace parameter only names Arcade or Planner; other views are restored from storage.
+      const leaveAdmin = (view) => {
+        const query = new URLSearchParams();
+        if (localPreviewRequested) query.set("dev-auth", "1");
+        if (view === "arcade" || view === "planner") query.set("workspace", view);
+        window.localStorage.setItem("forge.activeView", view);
+        const search = query.toString();
+        window.location.assign(search ? `/?${search}` : "/");
+      };
+      return <RecessAdmin user={user} canOpenAdmin={canOpenAdmin} onNavigate={leaveAdmin} />;
+    }
     const exitQuery = new URLSearchParams();
     if (localPreviewRequested) exitQuery.set("dev-auth", "1");
     exitQuery.set("workspace", activeView);
+    exitQuery.set("shell", shellSkin);
     return <AdminPage onExit={() => window.location.assign(`/?${exitQuery.toString()}`)} />;
   }
 
@@ -3121,6 +3137,8 @@ export default function App() {
         const adminQuery = new URLSearchParams();
         if (localPreviewRequested) adminQuery.set("dev-auth", "1");
         adminQuery.set("workspace", activeView);
+        // In-app navigation drops the `shell` parameter, so carry the legacy opt-in across.
+        if (shellSkin === "figma") adminQuery.set("shell", "figma");
         window.location.assign(`/admin?${adminQuery.toString()}`);
       }}
       initialMicroappId={directMicroapp?.id || ""}
