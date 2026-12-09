@@ -1,16 +1,16 @@
 import { expect, test } from "@playwright/test";
 
 const sameOriginLaunchers = [
-  ["arcade", "IMPOSTER", "/arcade/imposter", "Imposter Who"],
-  ["arcade", "QUIZ SHOOTER", "/arcade/quiz-shooter", "Quiz Shooter 3D"],
-  ["arcade", "BUILD A BEAST", "/arcade/build-a-beast", "Build-a-Beast"],
-  ["planner", "HABIT TRACKER", "/planner/habit-tracker", "Habit Tracker"],
-  ["planner", "TO-DO BOARD", "/planner/todo-board", "To-Do Board"],
-  ["planner", "TIMER", "/planner/timer", "Timer"],
-  ["planner", "ASSIGNMENTS", "/planner/assignments", "Assignments"],
+  ["arcade", "Imposter", "/arcade/imposter", "Imposter Who"],
+  ["arcade", "Quiz Shooter", "/arcade/quiz-shooter", "Quiz Shooter 3D"],
+  ["arcade", "Build A Beast", "/arcade/build-a-beast", "Build-a-Beast"],
+  ["planner", "Habit Tracker", "/planner/habit-tracker", "Habit Tracker"],
+  ["planner", "To-Do Board", "/planner/todo-board", "To-Do Board"],
+  ["planner", "Timer", "/planner/timer", "Timer"],
+  ["planner", "Assignments", "/planner/assignments", "Assignments"],
 ];
 
-const internalArcadeLaunchers = ["FLASHCARDS", "QUIZ BOWL", "WORD MATCH"];
+const internalArcadeLaunchers = ["Flashcards", "Quiz Bowl", "Word Match"];
 
 async function signUpForSmokeTest(page, workspace) {
   const suffix = `${workspace}-${Date.now()}-${Math.floor(Math.random() * 100_000)}`;
@@ -23,7 +23,7 @@ async function signUpForSmokeTest(page, workspace) {
   await page.getByLabel("Email", { exact: true }).fill(`pr01-${suffix}@aischennai.org`);
   await page.getByLabel("Password", { exact: true }).fill("not-a-production-password");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("heading", { name: workspace === "planner" ? "PLANNER" : "ARCADE", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: workspace === "planner" ? "Planner" : "Arcade", exact: true })).toBeVisible();
 }
 
 test("hub loads its local authentication gate", async ({ page }) => {
@@ -35,7 +35,7 @@ test("hub loads its local authentication gate", async ({ page }) => {
 for (const [workspace, title, route, frameHeading] of sameOriginLaunchers) {
   test(`${title} opens through its same-origin shell route`, async ({ page }) => {
     await signUpForSmokeTest(page, workspace);
-    await page.getByRole("button", { name: title }).click();
+    await page.locator(".rx-tile").filter({ hasText: title }).click();
     await expect(page).toHaveURL(new RegExp(`${route}$`));
     await expect(page.locator(".sameOriginMicroappFrame")).toHaveAttribute("src", /\/microapps\//);
     await expect(page.frameLocator(".sameOriginMicroappFrame").getByRole("heading", { name: frameHeading, exact: true })).toBeVisible();
@@ -46,7 +46,7 @@ for (const [workspace, title, route, frameHeading] of sameOriginLaunchers) {
 for (const title of internalArcadeLaunchers) {
   test(`${title} opens its current in-shell game view`, async ({ page }) => {
     await signUpForSmokeTest(page, "arcade");
-    await page.getByRole("button", { name: title }).click();
+    await page.locator(".rx-tile").filter({ hasText: title }).click();
     await expect(page.getByRole("button", { name: "Back to Arcade" })).toBeVisible();
   });
 }

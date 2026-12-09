@@ -3,6 +3,8 @@ import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./index.css";
 import "./preview-figma.css";
+// Must stay last: Recess overrides a few !important legacy rules by source order.
+import "./recess/recess.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

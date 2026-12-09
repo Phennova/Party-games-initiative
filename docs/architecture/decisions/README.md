@@ -12,6 +12,7 @@ without evidence.
 - [`ADR-0005-platform-realtime-namespaces.md`](ADR-0005-platform-realtime-namespaces.md)
 - [`ADR-0006-deck-pipeline-storage.md`](ADR-0006-deck-pipeline-storage.md)
 - [`ADR-0007-fly-deployment.md`](ADR-0007-fly-deployment.md)
+- [`ADR-0008-recess-shell-design.md`](ADR-0008-recess-shell-design.md)
 
 ## Format
 

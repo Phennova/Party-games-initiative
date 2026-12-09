@@ -4,6 +4,9 @@ import AdminPage from "./AdminPage";
 import { shouldEnableFigmaShell } from "./authenticated-shell";
 import { ARCADE_APPS, PLANNER_APPS, getHubAppManifest } from "./appRegistry";
 import { readDeckSelections, removeDeckFromSelections, selectDeckForApp } from "./deck-selection";
+import RecessAdmin from "./recess/RecessAdmin";
+import RecessShell from "./recess/RecessShell";
+import { resolveInitialTheme, resolveShellSkin } from "./recess/shell-skin";
 import "./index.css";
 
 const NAV_ITEMS = [
@@ -1411,8 +1414,9 @@ function ForgeShell({
   onOpenAdmin,
   initialMicroappId,
   figmaShellEnabled,
+  shellSkin,
 }) {
-  const [theme, setTheme] = useState(() => window.localStorage.getItem("forge.theme") || "dark");
+  const [theme, setTheme] = useState(() => resolveInitialTheme(window.localStorage.getItem("forge.theme"), shellSkin));
   const [workspaceTabs, setWorkspaceTabs] = useState({ arcade: "home", planner: "home" });
   const [activeArcadeGame, setActiveArcadeGame] = useState("");
   const [activeMicroappId, setActiveMicroappId] = useState(initialMicroappId || "");
@@ -1492,17 +1496,22 @@ function ForgeShell({
     window.history.pushState({}, "", `/?workspace=${workspace}${previewQuery}`);
   };
 
+  // Shared by both shells so a launcher behaves identically whichever one renders it.
+  const launchArcadeItem = (item) => {
+    if (item.launchMode === "same-origin") return openSameOriginMicroapp(item);
+    setActiveArcadeGame(item.id);
+    return onRecordGamePlay?.(item.title);
+  };
+
+  const launchPlannerItem = (item) => (item.launchMode === "same-origin" ? openSameOriginMicroapp(item) : onGameClick(item));
+
   const arcadeHome = () => (
     <WorkspaceHomeView
       title="Arcade"
       subtitle="Pick a game and jump in."
       items={arcadeGames}
       theme={theme}
-      onLaunchItem={(item) => {
-        if (item.launchMode === "same-origin") return openSameOriginMicroapp(item);
-        setActiveArcadeGame(item.id);
-        return onRecordGamePlay?.(item.title);
-      }}
+      onLaunchItem={launchArcadeItem}
       isPlanner={false}
     />
   );
@@ -1513,7 +1522,7 @@ function ForgeShell({
       subtitle="Pick a planner app and jump in."
       items={PLANNER_APPS}
       theme={theme}
-      onLaunchItem={(item) => item.launchMode === "same-origin" ? openSameOriginMicroapp(item) : onGameClick(item)}
+      onLaunchItem={launchPlannerItem}
       isPlanner
     />
   );
@@ -1619,6 +1628,41 @@ function ForgeShell({
     { id: "class-2", name: "Pre-Calculus", owner: "Teacher host", icon: "📐", description: "Shared class tools for practice, notes, and assignment support.", members: "Members: classroom only", visibility: "Private app" },
     { id: "class-3", name: "World History", owner: "Teacher host", icon: "🌍", description: "Private class apps for timelines, prompts, and document sharing.", members: "Members: classroom only", visibility: "Private app" },
   ];
+
+  if (shellSkin === "recess") {
+    const inWorkspace = activeView === "arcade" || activeView === "planner";
+    // A launched micro-app or in-shell game replaces the launcher and its tabs.
+    const immersive = inWorkspace && Boolean(activeMicroappId || (currentWorkspace === "arcade" && activeArcadeGame));
+    return (
+      <RecessShell
+        user={user}
+        stats={stats}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onSetTheme={setTheme}
+        activeView={activeView}
+        onSelectView={selectView}
+        canOpenAdmin={canOpenAdmin}
+        onOpenAdmin={onOpenAdmin}
+        isOwner={isOwner}
+        onCreateGameDraft={onCreateGameDraft}
+        workspace={currentWorkspace}
+        workspaceTab={currentTab}
+        onSelectWorkspaceTab={setCurrentTab}
+        arcadeApps={arcadeGames}
+        plannerApps={PLANNER_APPS}
+        onLaunchArcade={launchArcadeItem}
+        onLaunchPlanner={launchPlannerItem}
+        immersive={immersive}
+        legacyContent={inWorkspace && (immersive || currentTab !== "home") ? renderWorkspaceContent() : null}
+        clubs={clubs}
+        classes={classes}
+        onLogout={onLogout}
+        onUpdateProfile={onUpdateProfile}
+        onSubmitFeedback={onSubmitFeedback}
+      />
+    );
+  }
 
   return (
     <main className="forgeShell">
@@ -2854,6 +2898,8 @@ export default function App() {
     localPreviewEnabled: LOCAL_PREVIEW_ENABLED,
     localPreviewRequested,
   });
+  // Read once at load: in-app navigation rewrites the URL without the `shell` parameter.
+  const [shellSkin] = useState(() => resolveShellSkin(window.location.search));
   const canOpenAdmin = user?.email === "caditi28@aischennai.org" || (localPreviewModeEnabled && user?.email === "local-preview@aischennai.org");
 
   const refreshState = async () => {
@@ -2891,6 +2937,16 @@ export default function App() {
     else delete root.dataset.forgePreview;
     return () => delete root.dataset.forgePreview;
   }, [figmaShellEnabled]);
+
+  useEffect(() => {
+    // Names the shell that is actually mounted. The sign-in gate and the previous owner
+    // dashboard are not part of either shell, so they never carry the attribute; the Recess
+    // dashboard is drawn inside the Recess shell.
+    const root = document.documentElement;
+    if (user && (pathname !== "/admin" || shellSkin === "recess")) root.dataset.forgeShell = shellSkin;
+    else delete root.dataset.forgeShell;
+    return () => delete root.dataset.forgeShell;
+  }, [user, pathname, shellSkin]);
 
   useEffect(() => {
     if (pathname === "/admin") {
@@ -3030,9 +3086,23 @@ export default function App() {
   }
 
   if (pathname === "/admin") {
+    if (shellSkin === "recess") {
+      // The dashboard is its own document, so the rail leaves it with a full navigation. The
+      // workspace parameter only names Arcade or Planner; other views are restored from storage.
+      const leaveAdmin = (view) => {
+        const query = new URLSearchParams();
+        if (localPreviewRequested) query.set("dev-auth", "1");
+        if (view === "arcade" || view === "planner") query.set("workspace", view);
+        window.localStorage.setItem("forge.activeView", view);
+        const search = query.toString();
+        window.location.assign(search ? `/?${search}` : "/");
+      };
+      return <RecessAdmin user={user} canOpenAdmin={canOpenAdmin} onNavigate={leaveAdmin} />;
+    }
     const exitQuery = new URLSearchParams();
     if (localPreviewRequested) exitQuery.set("dev-auth", "1");
     exitQuery.set("workspace", activeView);
+    exitQuery.set("shell", shellSkin);
     return <AdminPage onExit={() => window.location.assign(`/?${exitQuery.toString()}`)} />;
   }
 
@@ -3067,10 +3137,13 @@ export default function App() {
         const adminQuery = new URLSearchParams();
         if (localPreviewRequested) adminQuery.set("dev-auth", "1");
         adminQuery.set("workspace", activeView);
+        // In-app navigation drops the `shell` parameter, so carry the legacy opt-in across.
+        if (shellSkin === "figma") adminQuery.set("shell", "figma");
         window.location.assign(`/admin?${adminQuery.toString()}`);
       }}
       initialMicroappId={directMicroapp?.id || ""}
       figmaShellEnabled={figmaShellEnabled}
+      shellSkin={shellSkin}
       onCreateGameDraft={(kind) => {
         window.alert(`make a new ${kind} game\nGo to codex to do so.`);
       }}

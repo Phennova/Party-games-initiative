@@ -33,10 +33,12 @@ with the milestone. Otherwise, stop and surface the discrepancy for a human deci
 ## 3. Canonical Sources
 
 - This repository is the canonical product repository.
-- The Figma prototype identified in
-  [`docs/design/figma-reference.md`](docs/design/figma-reference.md) is the canonical visual
+- The Recess design documented in
+  [`docs/design/recess-reference.md`](docs/design/recess-reference.md) is the canonical visual
   reference for the shell, navigation, typography, spacing, themes, and cards. It is not the
-  source of truth for production data or game logic.
+  source of truth for production data or game logic. The Figma prototype in
+  [`docs/design/figma-reference.md`](docs/design/figma-reference.md) describes only the legacy
+  shell kept at `?shell=figma` until a roadmap milestone removes it.
 - Product requirements live in `docs/product/`.
 - Architectural decisions live in `docs/architecture/decisions/`.
 - Sequencing and milestone status live in `docs/roadmap/README.md`.

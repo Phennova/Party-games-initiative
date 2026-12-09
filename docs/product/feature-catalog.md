@@ -14,7 +14,9 @@ touches an area.
 - Admins manage roles, game visibility, and host assignments. Teachers may host only their
   assigned private apps; students retain personal features and authenticated public-game access.
 - Authentication and authorization decisions must be enforced by the server.
-- The profile provides logout and editable user-facing fields allowed by the design.
+- The profile provides logout, a theme control, and editable username and profile picture.
+- Profile activity shows only values the server reports, such as the last played and most
+  played game; sample values are never shown.
 
 ## Runtime Operations
 
@@ -23,9 +25,21 @@ touches an area.
 
 ## Forge Home
 
-- The `F` rail item opens a scrollable Forge home page.
-- The page introduces The Forge and explains the six primary tabs with cards.
-- An updates area initially displays `updates will appear here!` until real updates exist.
+- The Home rail item opens a scrollable Forge home page.
+- The page introduces The Forge, offers direct actions to open the Arcade and to request an app,
+  and links to the five areas grouped as open to everyone (Arcade, Planner) and by request
+  (Clubs, Classes, Requests).
+- An updates area displays a truthful empty state until real updates exist.
+
+## Shell and Navigation
+
+- Wide screens show a labelled rail: Home, Arcade, Planner, Clubs, Classes, Requests, a theme
+  control, and Profile. The owner also sees an Admin item, which opens the owner dashboard
+  inside the same shell and is marked as the current page while it is open.
+- Narrow screens show Home, Arcade, Planner, Clubs, and Classes in a bottom bar, with Requests,
+  the theme control, and Profile in a top bar.
+- Light is the default theme; a user's stored choice is kept.
+- The legacy Figma shell remains reachable at `?shell=figma` until its removal milestone.
 
 ## Arcade
 
@@ -38,8 +52,10 @@ The arcade contains six functioning games:
 5. Quiz Bowl
 6. Word Match
 
-Arcade workspace utilities include statistics, chats, and decks. Public games can be hosted or
-joined by any authenticated AISC member using their existing Forge identity.
+Arcade workspace utilities include statistics, chats, and decks, shown as tabs beside the game
+list. Public games can be hosted or joined by any authenticated AISC member using their existing
+Forge identity. The launcher lists hosted multiplayer games (Imposter, Quiz Shooter, Build A
+Beast) separately from deck study games (Flashcards, Quiz Bowl, Word Match).
 
 ### Imposter
 
@@ -70,7 +86,8 @@ The planner contains four functioning personal micro-apps:
 3. Timer
 4. Assignments
 
-Planner workspace utilities include statistics, chats, and decks.
+Planner workspace utilities include statistics, chats, and decks, shown as tabs beside the tool
+list.
 
 ### Habit Tracker
 
@@ -129,6 +146,8 @@ Planner workspace utilities include statistics, chats, and decks.
 - Only `caditi28@aischennai.org` can access the Forge owner dashboard in normal operation. Its
   internal navigation presents platform play/rating statistics, all submitted feedback, persistent
   planning notes and to-dos, member role summaries, and a read-only club/class ownership view.
+  The five areas are tabs on the page; the rail leaves the dashboard. A signed-in member who is
+  not the owner sees the server's refusal and no dashboard data.
 - Creating the actual app remains a reviewed development change, not arbitrary runtime code
   generation.
 

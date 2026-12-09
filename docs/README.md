@@ -8,7 +8,8 @@ the product, architecture, roadmap, and development workflow without previous ch
 1. [`../AGENTS.md`](../AGENTS.md) - mandatory contributor constitution.
 2. [`product/overview.md`](product/overview.md) - product purpose and audience.
 3. [`product/feature-catalog.md`](product/feature-catalog.md) - expected product behavior.
-4. [`design/figma-reference.md`](design/figma-reference.md) - pinned visual reference policy.
+4. [`design/recess-reference.md`](design/recess-reference.md) - canonical shell visual reference.
+   [`design/figma-reference.md`](design/figma-reference.md) covers the legacy shell only.
 5. [`architecture/current-state.md`](architecture/current-state.md) - known technical debt.
 6. [`architecture/target-architecture.md`](architecture/target-architecture.md) - intended
    monorepo and runtime design.

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { platformRequest } from "./platformApi";
+import { useMemo, useState } from "react";
+import { useAdminDashboard } from "./useAdminDashboard";
 
 const TABS = ["Stats", "Feedback", "Planning", "Members", "Permissions"];
 const formatRating = (value) => (value === null || value === undefined ? "No ratings yet" : `${value.toFixed(1)} / 5`);
@@ -64,30 +64,9 @@ function AdminPermissions({ permissions }) {
 
 export default function AdminPage({ onExit }) {
   const [tab, setTab] = useState("Stats");
-  const [dashboard, setDashboard] = useState(null);
-  const [error, setError] = useState("");
-  const load = async (retry = true) => {
-    try {
-      const payload = await platformRequest("/api/admin/dashboard");
-      if (!payload?.stats || !Array.isArray(payload.feedback) || !payload.planning || !Array.isArray(payload.members) || !Array.isArray(payload.permissions)) {
-        throw new Error("The local preview server needs a restart before the owner dashboard can load.");
-      }
-      setDashboard(payload);
-    } catch (loadError) {
-      // A hard refresh of the local preview can briefly race its explicit
-      // preview-session bootstrap. Retry once; normal unauthorized users still
-      // receive the server's 403 response and never receive dashboard data.
-      if (retry && loadError.status === 403) {
-        await new Promise((resolve) => window.setTimeout(resolve, 150));
-        return load(false);
-      }
-      throw loadError;
-    }
-  };
-  useEffect(() => { load().catch((loadError) => setError(loadError.message || "Unable to load admin dashboard.")); }, []);
-  const updatePlanning = async (path, body, method = "POST") => { const payload = await platformRequest(path, { method, body }); setDashboard((current) => ({ ...current, planning: payload.planning })); };
+  const { dashboard, error, saveNote, addTodo, toggleTodo } = useAdminDashboard();
   if (error) return <main className="adminPage"><div className="adminAccessCard" role="alert">{error}</div></main>;
   if (!dashboard) return <main className="adminPage"><div className="adminAccessCard">Loading your owner dashboard…</div></main>;
-  const panel = tab === "Stats" ? <AdminStats stats={dashboard.stats} /> : tab === "Feedback" ? <AdminFeedback feedback={dashboard.feedback} /> : tab === "Planning" ? <AdminPlanning planning={dashboard.planning} onSaveNote={(text) => updatePlanning("/api/admin/planning/notes", { text })} onAddTodo={(text) => updatePlanning("/api/admin/planning/todos", { text })} onToggleTodo={(id, completed) => updatePlanning(`/api/admin/planning/todos/${id}`, { completed }, "PATCH")} /> : tab === "Members" ? <AdminMembers members={dashboard.members} /> : <AdminPermissions permissions={dashboard.permissions} />;
+  const panel = tab === "Stats" ? <AdminStats stats={dashboard.stats} /> : tab === "Feedback" ? <AdminFeedback feedback={dashboard.feedback} /> : tab === "Planning" ? <AdminPlanning planning={dashboard.planning} onSaveNote={saveNote} onAddTodo={addTodo} onToggleTodo={toggleTodo} /> : tab === "Members" ? <AdminMembers members={dashboard.members} /> : <AdminPermissions permissions={dashboard.permissions} />;
   return <main className="adminPage"><header className="adminHeader"><div><p>THE FORGE</p><h1>Owner dashboard</h1></div><button type="button" className="panelButton ghost" onClick={onExit}>Exit admin</button></header><div className="adminDashboard"><nav className="adminSidebar" aria-label="Owner dashboard"><strong>ADMIN</strong>{TABS.map((item) => <button key={item} type="button" className={tab === item ? "active" : ""} onClick={() => setTab(item)}>{item}</button>)}</nav><section className="adminContent"><h2>{tab}</h2>{panel}</section></div></main>;
 }
